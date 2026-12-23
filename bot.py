@@ -23,7 +23,10 @@ WAIT_DAYS = 5
 DASHBOARD_HOST = os.getenv("DASHBOARD_HOST", "127.0.0.1")
 DASHBOARD_PORT = int(os.getenv("DASHBOARD_PORT", "5000"))
 DASHBOARD_PASSWORD = os.getenv("DASHBOARD_PASSWORD", "change-this-password")
-DASHBOARD_SECRET = os.getenv("DASHBOARD_SECRET", secrets.token_hex(32))
+# `or`, because an empty DASHBOARD_SECRET= line in .env would break the dashboard login
+DASHBOARD_SECRET = os.getenv("DASHBOARD_SECRET") or secrets.token_hex(32)
+# !start and !reset read message text, which needs the Message Content Intent in the Developer Portal
+PREFIX_COMMANDS = os.getenv("PREFIX_COMMANDS", "").strip().lower() in ("1", "true", "yes")
 
 with open(os.getenv("TASKS_PATH", "tasks.json"), "r", encoding="utf-8") as f:
     TASKS = json.load(f)
@@ -31,6 +34,7 @@ with open(os.getenv("TASKS_PATH", "tasks.json"), "r", encoding="utf-8") as f:
 intents = discord.Intents.default()
 intents.guilds = True
 intents.members = True
+intents.message_content = PREFIX_COMMANDS
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 app = Flask(__name__)
